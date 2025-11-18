@@ -1,6 +1,5 @@
 package com.taro5453;
 
-import com.taro5453.entity.Item;
 import com.taro5453.entity.User;
 import com.taro5453.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +17,7 @@ public class Test implements CommandLineRunner {
 
         // Create new user
         User u = new User();
-        u.setName("test");
+        u.setUsername("test");
         u.setHashedPassword("123");
 
         userRepository.save(u);

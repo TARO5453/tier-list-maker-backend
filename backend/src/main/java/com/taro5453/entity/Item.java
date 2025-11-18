@@ -1,5 +1,6 @@
 package com.taro5453.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,7 +18,10 @@ public class Item {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     @ManyToOne
-    @JoinColumn(name = "template_id")
+    @JoinColumn(name = "template_id", nullable = false)
+    // Preventing infinite recursion
+    @JsonBackReference
     private Template template;
+    @Column(nullable = false)
     private String imageUrl;
 }
