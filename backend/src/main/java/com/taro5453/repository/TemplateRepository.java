@@ -1,8 +1,18 @@
 package com.taro5453.repository;
 
+import com.taro5453.entity.Category;
 import com.taro5453.entity.Template;
+import com.taro5453.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TemplateRepository extends JpaRepository<Template,Integer> {
+import java.util.List;
 
+public interface TemplateRepository extends JpaRepository<Template,Integer> {
+    boolean existsByName(String name);
+    List<Template> findAllByCategory(Category category);
+    List<Template> findAllByPersonal(boolean personal);
+    List<Template> findAllByCreator(User user);
+    List<Template> findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(String name, String description);
+
+    boolean existsByNameIgnoreCase(String name);
 }

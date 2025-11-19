@@ -29,7 +29,7 @@ public class Template {
     @ManyToOne
     @JoinColumn(name = "creator_id")
     private User creator;
-    @OneToMany(mappedBy = "template", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "template", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true) // orphanRemoval = When template is deleted, its items will also get deleted
     // Preventing infinite recursion
     @JsonManagedReference
     private List<Item> items;
