@@ -26,9 +26,9 @@ public class TemplateService {
         this.itemRepository = itemRepository;
     }
     /*
-        Create a template without items
+        Create a template with items
      */
-    public Optional<Template> createTemplate(String name, String description, Category category, boolean personal, int userId) {
+    public Optional<Template> createTemplate(String name, String description, Category category, boolean personal, int userId, List<String> imageUrls) {
         // Input validation
         Optional<User> user = userRepository.findById(userId);
         if (user.isEmpty() || name == null || name.isBlank() ||
@@ -43,25 +43,23 @@ public class TemplateService {
         template.setCategory(category);
         template.setPersonal(personal);
         template.setCreator(user.get());
-        template.setItems(new ArrayList<>()); // Empty item list
-        return Optional.of(templateRepository.save(template));
-    }
-    /*
-        Create a template with items
-     */
-    public Optional<Template> createTemplate(String name, String description, Category category, boolean personal, int creatorId, List<String> imageUrls) {
-        Optional<Template> template = createTemplate(name, description, category, personal, creatorId);
-        if (template.isEmpty()) return template;
-        List<Item> items = new ArrayList<>();
-        // Creating items
-        for (String imageUrl : imageUrls) {
-            Item newItem = new Item();
-            newItem.setImageUrl(imageUrl);
-            newItem.setTemplate(template.get());
-            items.add(newItem);
+
+        // Create items if imageUrls is provided
+        if (imageUrls != null && !imageUrls.isEmpty()) {
+            List<Item> items = new ArrayList<>();
+            // Creating items
+            for (String imageUrl : imageUrls) {
+                Item newItem = new Item();
+                newItem.setImageUrl(imageUrl);
+                newItem.setTemplate(template);
+                items.add(newItem);
+            }
+            template.setItems(items);
+        } else {
+            // If items are not provided, set an empty list
+            template.setItems(new ArrayList<>());
         }
-        template.get().setItems(items);
-        return Optional.of(templateRepository.save(template.get()));
+        return Optional.of(templateRepository.save(template));
     }
     public Optional<Template> getTemplateById(int id) {
         return templateRepository.findById(id);
@@ -141,14 +139,18 @@ public class TemplateService {
         }
         else return false;
     }
-    List<Template> searchTemplates(String keyword){
+    public List<Template> searchTemplates(String keyword){
         if (keyword == null || keyword.isBlank()) return new ArrayList<>();
         keyword = keyword.toLowerCase();
-        return templateRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword);
+        return templateRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndPersonalFalse(keyword, keyword);
     }
-    List<Template> getTemplatesByCategory(Category category) {
+    public List<Template> getTemplates(Category category) {
         if (category == null) return new ArrayList<>();
-        return templateRepository.findAllByCategory(category);
+        return templateRepository.findAllByCategoryAndPersonalFalse(category);
+    }
+    public List<Template> getTemplates(User user, boolean personal, Category category) {
+        if (category == null) return new ArrayList<>();
+        return templateRepository.findAllByCreatorAndPersonalAndCategory(user, personal, category);
     }
 
 }

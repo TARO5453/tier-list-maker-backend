@@ -9,10 +9,11 @@ import java.util.List;
 
 public interface TemplateRepository extends JpaRepository<Template,Integer> {
     boolean existsByName(String name);
-    List<Template> findAllByCategory(Category category);
+    List<Template> findAllByCategoryAndPersonalFalse(Category category);
     List<Template> findAllByPersonal(boolean personal);
     List<Template> findAllByCreator(User user);
-    List<Template> findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(String name, String description);
+    List<Template> findAllByCreatorAndPersonalAndCategory(User user,  boolean personal, Category category);
+    List<Template> findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndPersonalFalse(String name, String description);
 
     boolean existsByNameIgnoreCase(String name);
 }

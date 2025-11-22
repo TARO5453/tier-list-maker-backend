@@ -42,4 +42,7 @@ public class UserService {
         }
         return false;
     }
+    public Optional<User> getUser(String username) {
+        return userRepository.findByUsername(username);
+    }
 }
