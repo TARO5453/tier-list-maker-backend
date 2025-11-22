@@ -40,7 +40,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests( authorizeRequests -> authorizeRequests
-                        .requestMatchers("/api/users/login", "/api/users/register").permitAll() // Public access for login and sign in
+                        .requestMatchers("/api/users/login", "/api/users/register", "/api/images/**").permitAll() // Public access for login and sign in
                         .anyRequest().authenticated()
         )
                 .csrf(csrf -> csrf.disable())

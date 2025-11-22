@@ -4,33 +4,34 @@ import com.taro5453.entity.Category;
 import com.taro5453.entity.Item;
 import com.taro5453.entity.Template;
 import com.taro5453.entity.User;
+import com.taro5453.service.FileStorageService;
 import com.taro5453.service.TemplateService;
 import com.taro5453.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/templates")
 public class TemplateController {
     private final TemplateService templateService;
     private final UserService userService;
+    private final FileStorageService fileStorageService;
     @Autowired
-    public TemplateController(TemplateService templateService,  UserService userService) {
+    public TemplateController(TemplateService templateService,  UserService userService, FileStorageService fileStorageService) {
         this.templateService = templateService;
         this.userService = userService;
+        this.fileStorageService = fileStorageService;
     }
     @PostMapping
     public Map<String, Object> createTemplate(@RequestParam String name,
                                               @RequestParam String description,
                                               @RequestParam String category,
                                               @RequestParam boolean personal,
-                                              @RequestParam List<String> urls
+                                              @RequestParam List<MultipartFile> imageFiles
                                               ,Authentication auth) {
         Map<String, Object> json = new HashMap<>();
         // User is already authenticated no need to check
@@ -40,7 +41,15 @@ public class TemplateController {
         try {
             categoryEnum = Category.valueOf(category.toUpperCase());
             if  (user.isPresent()) {
-                Optional<Template> template = templateService.createTemplate(name, description, categoryEnum, personal, user.get().getId(), urls);
+                // Upload files and store the filenames
+                List<String> fileNames = new ArrayList<>();
+                for (MultipartFile file : imageFiles) {
+                    if (!file.isEmpty()) {
+                        String fileName = fileStorageService.upload(file);
+                        fileNames.add(fileName);
+                    }
+                }
+                Optional<Template> template = templateService.createTemplate(name, description, categoryEnum, personal, user.get().getId(), fileNames);
                 if (template.isPresent()) {
                     json.put("template", template.get());
                     json.put("message", "Template created successfully");
@@ -181,12 +190,13 @@ public class TemplateController {
     }
     @PostMapping("/{templateId}/items")
     public Map<String, Object> addItemToTemplate(@PathVariable int templateId,
-                                                 @RequestParam String imageUrl,
+                                                 @RequestParam("imageFile") MultipartFile imageFile,
                                                  Authentication auth) {
         Map<String, Object> json = new HashMap<>();
         Optional<User> user = userService.getUser(auth.getName());
-        if (user.isPresent()) {
-            Optional<Item> item = templateService.addItemToTemplate(templateId, imageUrl, user.get().getId());
+        if (user.isPresent() && !imageFile.isEmpty()) {
+            String fileName = fileStorageService.upload(imageFile);
+            Optional<Item> item = templateService.addItemToTemplate(templateId, fileName, user.get().getId());
             if (item.isPresent()) {
                 json.put("item", item.get());
                 json.put("message", "Item added successfully");

@@ -1,6 +1,7 @@
 package com.taro5453.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,5 +24,13 @@ public class Item {
     @JsonBackReference
     private Template template;
     @Column(nullable = false)
-    private String imageUrl;
+    private String imageFileName;
+
+    public String getImageUrl() {
+        return "/api/images/" + imageFileName;
+    }
+    @JsonIgnore
+    public String getImageFileName() {
+        return imageFileName;
+    }
 }

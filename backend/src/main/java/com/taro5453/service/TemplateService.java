@@ -13,17 +13,21 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class TemplateService {
     private final TemplateRepository templateRepository;
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
+    private final FileStorageService fileStorageService;
+
     @Autowired
-    public TemplateService(TemplateRepository templateRepository,  UserRepository userRepository, ItemRepository itemRepository) {
+    public TemplateService(TemplateRepository templateRepository, UserRepository userRepository, ItemRepository itemRepository, FileStorageService fileStorageService) {
         this.templateRepository = templateRepository;
         this.userRepository = userRepository;
         this.itemRepository = itemRepository;
+        this.fileStorageService = fileStorageService;
     }
     /*
         Create a template with items
@@ -44,13 +48,13 @@ public class TemplateService {
         template.setPersonal(personal);
         template.setCreator(user.get());
 
-        // Create items if imageUrls is provided
+        // Create items if imageFileName is provided
         if (imageUrls != null && !imageUrls.isEmpty()) {
             List<Item> items = new ArrayList<>();
             // Creating items
-            for (String imageUrl : imageUrls) {
+            for (String imageFileName : imageUrls) {
                 Item newItem = new Item();
-                newItem.setImageUrl(imageUrl);
+                newItem.setImageFileName(imageFileName);
                 newItem.setTemplate(template);
                 items.add(newItem);
             }
@@ -78,8 +82,21 @@ public class TemplateService {
         if (template.isEmpty()) return false;
         // User can only delete their templates
         if (template.get().getCreator().getId() == userId) {
+            // Get all filenames
+            List<String> fileNames = template.get().getItems().stream()
+                    .map(Item::getImageFileName)
+                    .toList();
             // Items in the templates will also get deleted
             templateRepository.deleteById(templateId);
+            // Delete the files
+            for (String fileName : fileNames) {
+                try {
+                    fileStorageService.delete(fileName);
+                }
+                catch (Exception e) {
+                    System.err.println("Failed to delete file: " + fileName + "\nError: " + e.getMessage());
+                }
+            }
             return true;
         }
         return false;
@@ -107,16 +124,16 @@ public class TemplateService {
         }
         return Optional.empty();
     }
-    public Optional<Item> addItemToTemplate(int templateId, String imageUrl, int userId) {
+    public Optional<Item> addItemToTemplate(int templateId, String imageFileName, int userId) {
         Optional<Template> template = templateRepository.findById(templateId);
-        // If template or imageUrl doesn't exist
-        if (template.isEmpty() || imageUrl == null) return Optional.empty();
+        // If template or imageFileName doesn't exist
+        if (template.isEmpty() || imageFileName == null) return Optional.empty();
         // User can only add item to their templates
         if (template.get().getCreator().getId() == userId) {
             // Get the template from database and modify the fields
             // Create new item
             Item item = new Item();
-            item.setImageUrl(imageUrl);
+            item.setImageFileName(imageFileName);
             item.setTemplate(template.get());
             // Update template
             template.get().getItems().add(item);
@@ -132,9 +149,17 @@ public class TemplateService {
         if (template.isEmpty() || item.isEmpty()) return false;
         // User can only remove item to their templates
         if (template.get().getCreator().getId() == userId) {
+            // Store fileName
+            String fileName = item.get().getImageFileName();
             // Delete item from template
             template.get().getItems().remove(item.get());
             templateRepository.save(template.get());
+            try {
+                fileStorageService.delete(fileName);
+            }
+            catch (Exception e) {
+                System.err.println("Failed to delete file: " + fileName + "\nError: " + e.getMessage());
+            }
             return true;
         }
         else return false;
