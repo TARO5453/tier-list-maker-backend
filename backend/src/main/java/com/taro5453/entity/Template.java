@@ -33,4 +33,8 @@ public class Template {
     // Preventing infinite recursion
     @JsonManagedReference
     private List<Item> items;
+
+    public String getThumbnail() {
+        return (items == null || items.isEmpty()) ? null : items.get(0).getImageUrl();
+    }
 }
