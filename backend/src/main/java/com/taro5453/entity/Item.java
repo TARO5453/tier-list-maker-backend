@@ -27,7 +27,7 @@ public class Item {
     private String imageFileName;
 
     public String getImageUrl() {
-        return "/api/images/" + imageFileName;
+        return "https://api.taro5453.com/api/images/" + imageFileName;
     }
     @JsonIgnore
     public String getImageFileName() {
