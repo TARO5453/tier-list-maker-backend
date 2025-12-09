@@ -28,7 +28,9 @@ public class UserController {
         this.customUserDetailsService = customUserDetailsService;
     }
     @PostMapping("/register")
-    public Map<String, Object> register(@RequestParam String username, @RequestParam String password) {
+    public Map<String, Object> register(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
+        String password = body.get("password");
         Map<String, Object> json = new HashMap<>();
         User user = userService.register(username, password);
         if (user != null) {
@@ -44,7 +46,9 @@ public class UserController {
         return json;
     }
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestParam String username, @RequestParam String password, HttpServletRequest request) {
+    public Map<String, Object> login(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        String username = body.get("username");
+        String password = body.get("password");
         Map<String, Object> json = new HashMap<>();
         boolean loginSuccessful = userService.checkPassword(username, password);
         if (loginSuccessful) {
