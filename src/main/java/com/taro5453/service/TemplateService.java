@@ -164,11 +164,6 @@ public class TemplateService {
         }
         else return false;
     }
-    public List<Template> searchTemplates(String keyword){
-        if (keyword == null || keyword.isBlank()) return new ArrayList<>();
-        keyword = keyword.toLowerCase();
-        return templateRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndPersonalFalse(keyword, keyword);
-    }
     public List<Template> getTemplates(Category category) {
         if (category == null) return new ArrayList<>();
         return templateRepository.findAllByCategoryAndPersonalFalse(category);

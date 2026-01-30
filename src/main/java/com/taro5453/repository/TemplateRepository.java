@@ -13,7 +13,6 @@ public interface TemplateRepository extends JpaRepository<Template,Integer> {
     List<Template> findAllByPersonal(boolean personal);
     List<Template> findAllByCreator(User user);
     List<Template> findAllByCreatorAndPersonalAndCategory(User user,  boolean personal, Category category);
-    List<Template> findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndPersonalFalse(String name, String description);
 
     boolean existsByNameIgnoreCase(String name);
 }

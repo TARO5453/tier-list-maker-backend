@@ -129,15 +129,6 @@ public class TemplateController {
         }
         return json;
     }
-    @GetMapping("/search")
-    public Map<String, Object> searchTemplates(@RequestParam String keyword) {
-        Map<String, Object> json = new HashMap<>();
-        List<Template> templates = templateService.searchTemplates(keyword);
-        json.put("templates", templates);
-        json.put("message", "Template searched successfully");
-        json.put("success", true);
-        return json;
-    }
     @GetMapping("/category/{category}")
     public Map<String, Object> getTemplatesByCategory(@PathVariable String category) {
         Map<String, Object> json = new HashMap<>();
